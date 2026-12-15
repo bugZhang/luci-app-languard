@@ -16,6 +16,63 @@ msgstr "配置预览。应用更改会保存策略，流量管控和用量统计
 msgid "Devices"
 msgstr "设备"
 
+msgid "Add device"
+msgstr "添加设备"
+
+msgid "Edit device"
+msgstr "编辑设备"
+
+msgid "Back to devices"
+msgstr "返回设备列表"
+
+msgid "Device not found."
+msgstr "未找到该设备，请在列表中重新选择。"
+
+msgid "Changes saved. Use Save & Apply to apply all pending changes."
+msgstr "更改已暂存。点击「保存并应用」可应用所有待处理的更改。"
+
+msgid "No devices yet. Add a device to set its time limits."
+msgstr "还没有设备。添加设备后即可设置上网时间。"
+
+msgid "Delete %s and all its blocked periods? Apply changes to complete the deletion."
+msgstr "确定删除设备 %s 及其全部禁网时段吗？应用更改后删除生效。"
+
+msgid "Device policy"
+msgstr "设备策略"
+
+msgid "Enabled"
+msgstr "已启用"
+
+msgid "Disabled"
+msgstr "已停用"
+
+msgid "Daily quota"
+msgstr "每日额度"
+
+msgid "%s min"
+msgstr "%s 分钟"
+
+msgid "Unlimited"
+msgstr "不限额"
+
+msgid "Weekly schedule"
+msgstr "每周计划"
+
+msgid "1 period"
+msgstr "1 个时段"
+
+msgid "%d periods"
+msgstr "%d 个时段"
+
+msgid "Add period"
+msgstr "添加时段"
+
+msgid "Remove period"
+msgstr "移除时段"
+
+msgid "No blocked periods for this device."
+msgstr "这台设备还没有禁网时段。"
+
 msgid "Device name"
 msgstr "设备名"
 
@@ -54,9 +111,6 @@ msgstr "设备"
 
 msgid "-- Please choose --"
 msgstr "— 请选择 —"
-
-msgid "Select a device that still exists."
-msgstr "请选择仍存在的设备。"
 
 msgid "Start days"
 msgstr "开始日"
