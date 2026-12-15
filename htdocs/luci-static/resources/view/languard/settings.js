@@ -11,6 +11,12 @@ function validateTime(sectionId, value) {
 	return value.length === 5 && timePattern.test(value) || _('Enter a time in HH:MM format.');
 }
 
+function renderTimeWidget(sectionId, optionIndex, value) {
+	const widget = form.Value.prototype.renderWidget.call(this, sectionId, optionIndex, value);
+	widget.querySelector('input').type = 'time';
+	return widget;
+}
+
 function warnBeforeLeaving(event) {
 	event.preventDefault();
 	event.returnValue = '';
@@ -131,7 +137,6 @@ function renderEditor(map, deviceId) {
 		_('Leave empty to disable the daily quota. External traffic, including background activity, uses the quota.'));
 	option.datatype = 'range(1,1440)';
 	option.validate = (sectionId, value) => !value || /^\d{1,4}$/.test(value) || _('Enter a whole number of minutes.');
-	option.placeholder = '120';
 	option.rmempty = true;
 
 	option = device.option(form.Flag, 'schedule_enabled', _('Enable weekly schedule'));
@@ -161,12 +166,12 @@ function renderEditor(map, deviceId) {
 
 	const start = periods.option(form.Value, 'start', _('Start time'));
 	start.rmempty = false;
-	start.placeholder = '22:00';
+	start.renderWidget = renderTimeWidget;
 	start.validate = validateTime;
 
 	option = periods.option(form.Value, 'end', _('End time'));
 	option.rmempty = false;
-	option.placeholder = '07:00';
+	option.renderWidget = renderTimeWidget;
 	option.validate = function(sectionId, value) {
 		const validity = validateTime(sectionId, value);
 		if (validity !== true)
