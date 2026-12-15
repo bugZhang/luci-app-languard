@@ -1,0 +1,22 @@
+table inet languard_lab {
+	set blocked_mac { type ether_addr; }
+	set blocked_v4 { type ipv4_addr; }
+	set blocked_v6 { type ipv6_addr; }
+	counter upstream { }
+	counter downstream_v4 { }
+	counter downstream_v6 { }
+
+	chain enforce {
+		type filter hook forward priority -1; policy accept;
+		iifname "ntl" oifname "ntw" ether saddr @blocked_mac drop
+		iifname "ntw" oifname "ntl" ip daddr @blocked_v4 drop
+		iifname "ntw" oifname "ntl" ip6 daddr @blocked_v6 drop
+	}
+
+	chain measure {
+		type filter hook forward priority 1; policy accept;
+		iifname "ntl" oifname "ntw" ether saddr 02:00:00:00:00:02 counter name upstream
+		iifname "ntw" oifname "ntl" ip daddr 198.18.0.2 counter name downstream_v4
+		iifname "ntw" oifname "ntl" ip6 daddr 2001:db8:1::2 counter name downstream_v6
+	}
+}

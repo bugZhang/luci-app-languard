@@ -1,0 +1,92 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_CN\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "LanGuard"
+msgstr "LanGuard（上网时间管理）"
+
+msgid "Enter a time in HH:MM format."
+msgstr "请输入 HH:MM 格式的时间。"
+
+msgid "Configuration preview. Applying changes saves policies. Traffic enforcement and usage tracking are pending."
+msgstr "配置预览。应用更改会保存策略，流量管控和用量统计尚待接入。"
+
+msgid "Devices"
+msgstr "设备"
+
+msgid "Device name"
+msgstr "设备名"
+
+msgid "MAC address"
+msgstr "MAC 地址"
+
+msgid "For devices using a private Wi-Fi address, use a fixed address for this network."
+msgstr "如果设备使用 Wi-Fi 私有地址，请为此网络使用固定地址。"
+
+msgid "This device is already configured."
+msgstr "此设备已配置。"
+
+msgid "Enable device policy"
+msgstr "启用设备策略"
+
+msgid "Enable weekly schedule"
+msgstr "启用每周计划"
+
+msgid "Daily quota (minutes)"
+msgstr "每日额度（分钟）"
+
+msgid "Leave empty to disable the daily quota. External traffic, including background activity, uses the quota."
+msgstr "留空表示不限额。外网流量会消耗额度，包括后台活动。"
+
+msgid "Enter a whole number of minutes."
+msgstr "请输入整数分钟。"
+
+msgid "Weekly blocked periods"
+msgstr "每周禁网时段"
+
+msgid "If the end time is earlier than the start time, the period ends the next day."
+msgstr "结束时间早于开始时间时，表示次日结束。"
+
+msgid "Device"
+msgstr "设备"
+
+msgid "-- Please choose --"
+msgstr "— 请选择 —"
+
+msgid "Select a device that still exists."
+msgstr "请选择仍存在的设备。"
+
+msgid "Start days"
+msgstr "开始日"
+
+msgid "Monday"
+msgstr "星期一"
+
+msgid "Tuesday"
+msgstr "星期二"
+
+msgid "Wednesday"
+msgstr "星期三"
+
+msgid "Thursday"
+msgstr "星期四"
+
+msgid "Friday"
+msgstr "星期五"
+
+msgid "Saturday"
+msgstr "星期六"
+
+msgid "Sunday"
+msgstr "星期日"
+
+msgid "Start time"
+msgstr "开始时间"
+
+msgid "End time"
+msgstr "结束时间"
+
+msgid "Start and end times must differ."
+msgstr "开始时间和结束时间必须不同。"

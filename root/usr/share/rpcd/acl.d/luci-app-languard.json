@@ -1,0 +1,7 @@
+{
+	"luci-app-languard": {
+		"description": "Manage LanGuard policies",
+		"read": { "uci": ["languard"] },
+		"write": { "uci": ["languard"] }
+	}
+}

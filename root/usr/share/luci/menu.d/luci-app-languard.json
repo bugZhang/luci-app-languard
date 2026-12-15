@@ -1,0 +1,13 @@
+{
+	"admin/services/languard": {
+		"title": "LanGuard",
+		"order": 90,
+		"action": {
+			"type": "view",
+			"path": "languard/settings"
+		},
+		"depends": {
+			"acl": ["luci-app-languard"]
+		}
+	}
+}
