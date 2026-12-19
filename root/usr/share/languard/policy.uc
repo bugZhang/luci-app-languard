@@ -8,7 +8,7 @@ export function normalize_mac(value) {
 		return null;
 
 	return lc(value);
-}
+};
 
 function minute_of_day(value) {
 	if (type(value) != 'string' || length(value) != 5 || !match(value, /^([01][0-9]|2[0-3]):[0-5][0-9]$/))
@@ -33,7 +33,7 @@ export function compile_period(days, start, end) {
 	}
 
 	return { weekdays, starts_at, ends_at };
-}
+};
 
 function blocked_by_schedule(periods, local) {
 	if (local == null)
@@ -85,12 +85,12 @@ export function evaluate(device, usage, now) {
 		remaining_seconds,
 		metered: device.enabled && !temporary && !length(reasons) && remaining_seconds != null,
 	};
-}
+};
 
 export function date_key(now) {
 	let local = localtime(now);
 	return sprintf('%04d-%02d-%02d', local.year, local.mon, local.mday);
-}
+};
 
 export function roll_usage(state, now) {
 	if (now == null)
@@ -106,7 +106,7 @@ export function roll_usage(state, now) {
 	}
 	state.date = date;
 	return true;
-}
+};
 
 export function charge_sample(usage, policy, packet_delta) {
 	if (!policy.metered || packet_delta <= 0)
@@ -114,4 +114,4 @@ export function charge_sample(usage, policy, packet_delta) {
 
 	usage.used_seconds = policy.used_seconds + min(SAMPLE_SECONDS, policy.remaining_seconds);
 	return true;
-}
+};

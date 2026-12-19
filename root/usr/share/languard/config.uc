@@ -53,4 +53,4 @@ export function compile_config(sections) {
 	}
 
 	return { devices, errors };
-}
+};

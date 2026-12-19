@@ -10,11 +10,95 @@ msgstr "LanGuard（上网时间管理）"
 msgid "Enter a time in HH:MM format."
 msgstr "请输入 HH:MM 格式的时间。"
 
-msgid "Configuration preview. Applying changes saves policies. Traffic enforcement and usage tracking are pending."
-msgstr "配置预览。应用更改会保存策略，流量管控和用量统计尚待接入。"
+msgid "Save & Apply activates policies. Internet activity uses the daily quota in five-second intervals. Quotas reset at local midnight."
+msgstr "点击「保存并应用」使策略生效。每 5 秒检查一次外网活动，有流量才扣减额度，按路由器本地时间在午夜重置。"
+
+msgid "Active policy"
+msgstr "当前执行状态"
+
+msgid "Invalid configuration. LanGuard is using the last valid policies. Check the system log."
+msgstr "配置有误，LanGuard 正在沿用上次有效的策略。请检查系统日志。"
+
+msgid "Disable"
+msgstr "禁用"
+
+msgid "Enable"
+msgstr "启用"
+
+msgid "Disable policy"
+msgstr "禁用策略"
+
+msgid "Enable policy"
+msgstr "启用策略"
+
+msgid "Apply pending LanGuard changes before switching policies."
+msgstr "请先应用待生效的 LanGuard 更改，再切换策略。"
+
+msgid "Could not confirm the policy change. Check the device status and try again."
+msgstr "未能确认策略切换结果，请检查设备状态后重试。"
+
+msgid "Status unavailable"
+msgstr "无法获取状态"
+
+msgid "Blocked by schedule"
+msgstr "计划禁网中"
+
+msgid "Quota exhausted"
+msgstr "今日额度已用完"
+
+msgid "Waiting for clock"
+msgstr "等待路由器校时"
+
+msgid "Allowed"
+msgstr "已放行"
+
+msgid "%s min left"
+msgstr "剩余 %s 分钟"
 
 msgid "Devices"
 msgstr "设备"
+
+msgid "Select from LAN"
+msgstr "从局域网选择"
+
+msgid "LAN devices"
+msgstr "局域网设备"
+
+msgid "Search by name, IP or MAC address"
+msgstr "搜索名称、IP 或 MAC 地址"
+
+msgid "Recently active"
+msgstr "近期活跃"
+
+msgid "Activity unknown"
+msgstr "活跃状态未知"
+
+msgid "Already added"
+msgstr "已添加"
+
+msgid "Select"
+msgstr "选择"
+
+msgid "Unnamed device"
+msgstr "未命名设备"
+
+msgid "Refresh"
+msgstr "刷新"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "%d devices"
+msgstr "共 %d 台设备"
+
+msgid "No matching devices. You can enter the MAC address manually."
+msgstr "没有匹配的设备，可返回手动填写 MAC 地址。"
+
+msgid "Loading devices…"
+msgstr "正在读取设备列表…"
+
+msgid "Device discovery failed. Refresh or enter the MAC address manually."
+msgstr "无法读取设备列表，请刷新或返回手动填写 MAC 地址。"
 
 msgid "Add device"
 msgstr "添加设备"

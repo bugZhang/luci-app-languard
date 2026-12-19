@@ -1,7 +1,14 @@
 {
 	"luci-app-languard": {
 		"description": "Manage LanGuard policies",
-		"read": { "uci": ["languard"] },
-		"write": { "uci": ["languard"] }
+		"read": {
+			"uci": ["languard"],
+			"ubus": { "file": ["read"], "languard": ["discover"] },
+			"file": { "/tmp/run/languard/status.json": ["read"] }
+		},
+		"write": {
+			"uci": ["languard"],
+			"ubus": { "languard": ["set_enabled"] }
+		}
 	}
 }
