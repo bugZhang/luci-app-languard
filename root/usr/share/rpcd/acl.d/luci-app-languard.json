@@ -8,7 +8,7 @@
 		},
 		"write": {
 			"uci": ["languard"],
-			"ubus": { "languard": ["set_enabled"] }
+			"ubus": { "languard": ["set_enabled", "adjust_quota"] }
 		}
 	}
 }

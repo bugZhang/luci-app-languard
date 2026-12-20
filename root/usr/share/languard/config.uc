@@ -29,6 +29,7 @@ export function compile_config(sections) {
 		}
 
 		devices[mac] = {
+			section: section['.name'],
 			mac,
 			name: section.name ?? mac,
 			enabled: section.enabled != '0',

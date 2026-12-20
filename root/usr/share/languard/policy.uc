@@ -81,10 +81,35 @@ export function evaluate(device, usage, now) {
 		blocked: length(reasons) > 0,
 		reasons,
 		temporary,
+		quota_seconds: device.quota_seconds,
+		bonus_seconds: usage.bonus_seconds ?? 0,
 		used_seconds,
 		remaining_seconds,
 		metered: device.enabled && !temporary && !length(reasons) && remaining_seconds != null,
 	};
+};
+
+// Keep the original record intact until the adjusted one has been persisted.
+export function adjust_usage(device, usage, action, minutes) {
+	if (device?.quota_seconds == null || type(minutes) != 'int')
+		return null;
+
+	let next = { ...usage };
+	if (action == 'reset' && minutes == 0) {
+		next.used_seconds = 0;
+		return next;
+	}
+	if (minutes < 1 || minutes > 1440)
+		return null;
+
+	if (action == 'bonus')
+		next.bonus_seconds = (usage.bonus_seconds ?? 0) + minutes * 60;
+	else if (action == 'charge')
+		next.used_seconds = (usage.used_seconds ?? 0) + minutes * 60;
+	else
+		return null;
+
+	return next;
 };
 
 export function date_key(now) {

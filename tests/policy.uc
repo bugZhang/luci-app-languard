@@ -1,7 +1,7 @@
 'use strict';
 
 import {
-	charge_sample, compile_period, date_key, evaluate, normalize_mac, roll_usage
+	adjust_usage, charge_sample, compile_period, date_key, evaluate, normalize_mac, roll_usage
 } from '../root/usr/share/languard/policy.uc';
 
 function at(day, hour, minute) {
@@ -55,6 +55,22 @@ assert(roll_usage(state, at(19, 0, 0)), 'new calendar date');
 assert(usage.used_seconds == 0 && usage.bonus_seconds == 0, 'daily values reset');
 assert(usage.allow_until == at(18, 23, 0), 'override expiry stored independently');
 print('PASS local date rollover and clock handling\n');
+
+let exhausted = { used_seconds: 7200 };
+let extra = adjust_usage(device, exhausted, 'bonus', 10);
+assert(exhausted.bonus_seconds == null, 'original record untouched');
+assert(evaluate(device, extra, at(18, 18, 0)).remaining_seconds == 600, 'bonus restores access');
+assert(evaluate(device, extra, at(18, 22, 0)).blocked, 'bonus cannot override schedule');
+let charged = adjust_usage(device, extra, 'charge', 10);
+assert(evaluate(device, charged, at(18, 18, 0)).blocked, 'manual usage exhausts quota');
+let reset = adjust_usage(device, charged, 'reset', 0);
+assert(reset.used_seconds == 0 && reset.bonus_seconds == 600, 'reset preserves bonus');
+assert(evaluate(device, reset, at(18, 22, 0)).blocked, 'reset respects schedule');
+assert(adjust_usage({}, exhausted, 'bonus', 10) == null, 'unlimited devices excluded');
+for (let bad in [-1, 0, 1441, 0.5, '10', null])
+	assert(adjust_usage(device, exhausted, 'bonus', bad) == null, 'invalid amount');
+assert(adjust_usage(device, exhausted, 'unknown', 5) == null, 'invalid operation');
+print('PASS daily adjustments and validation\n');
 
 import { compile_config } from '../root/usr/share/languard/config.uc';
 

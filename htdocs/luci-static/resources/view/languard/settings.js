@@ -9,6 +9,12 @@
 
 const config = 'languard';
 const discover = rpc.declare({ object: 'languard', method: 'discover', reject: true });
+const adjustQuota = rpc.declare({
+	object: 'languard',
+	method: 'adjust_quota',
+	params: ['section', 'mac', 'date', 'action', 'minutes'],
+	reject: true
+});
 const setEnabled = rpc.declare({
 	object: 'languard',
 	method: 'set_enabled',
@@ -83,6 +89,85 @@ function policyStatus(policy) {
 	if (policy.remaining_seconds == null)
 		return label;
 	return label + ' · ' + _('%s min left').format(Math.ceil(policy.remaining_seconds / 60));
+}
+
+function duration(seconds) {
+	const minutes = Math.floor(seconds / 60);
+	return seconds % 60 ? _('%d min %d sec').format(minutes, seconds % 60) : _('%s min').format(minutes);
+}
+
+function showQuota(id, mac, date, policy, refresh) {
+	const device = uci.get(config, id);
+	const action = E('select', { 'aria-label': _('Adjustment'), 'style': 'width:auto' }, [
+		E('option', { value: 'bonus' }, [_('Add time')]),
+		E('option', { value: 'charge' }, [_('Record usage')])
+	]);
+	const amount = E('input', {
+		type: 'number', min: 1, max: 1440, step: 1, value: 10, inputmode: 'numeric',
+		'aria-label': _('Minutes'), 'style': 'width:6em'
+	});
+	const preview = E('p', { 'aria-live': 'polite' });
+	const rowStyle = 'display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;margin:.8rem 0';
+	const button = (label, handler, style = 'neutral') => E('button', {
+		type: 'button', 'class': 'btn cbi-button cbi-button-' + style, click: handler
+	}, [label]);
+	const apply = button(_('Apply'), () => submit(action.value), 'positive');
+	const reset = button(_('Reset usage'), () => submit('reset'), 'negative');
+	reset.disabled = !policy.used_seconds;
+	let busy = false;
+
+	function update() {
+		const n = Number(amount.value);
+		const valid = Number.isInteger(n) && n >= 1 && n <= 1440;
+		apply.disabled = !valid || busy;
+		const total = policy.quota_seconds + policy.bonus_seconds;
+		const left = total - policy.used_seconds + (action.value === 'bonus' ? n : -n) * 60;
+		preview.textContent = valid
+			? _('Remaining after adjustment: %s').format(duration(Math.max(0, left)))
+			: _('Enter a whole number of minutes from 1 to 1440.');
+	}
+
+	async function submit(kind) {
+		if (busy || (kind !== 'reset' && apply.disabled))
+			return;
+		if (kind === 'reset' && !window.confirm(_('Clear today’s usage for %s? Extra time will be kept.').format(device.name || mac)))
+			return;
+		busy = true;
+		reset.disabled = apply.disabled = true;
+		let message;
+		try {
+			const result = await adjustQuota(id, mac, date, kind, kind === 'reset' ? 0 : Number(amount.value));
+			if (result?.saved)
+				message = _('Saved. Policy refresh is pending. Do not repeat this adjustment.');
+			else if (!result?.ok)
+				message = _('Adjustment failed. Check the date and device settings.');
+		} catch {
+			message = _('Could not confirm the adjustment. Check today’s usage before retrying.');
+		}
+		ui.hideModal();
+		if (message)
+			ui.addNotification(null, E('p', {}, [message]), 'warning');
+		await refresh();
+	}
+
+	action.addEventListener('change', update);
+	amount.addEventListener('input', update);
+	update();
+	ui.showModal(_('Today’s quota'), [
+		E('p', {}, [E('strong', {}, [device.name || mac]), ' · ', date]),
+		E('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:.8rem' },
+			[[_('Daily quota'), policy.quota_seconds], [_('Extra time'), policy.bonus_seconds],
+			 [_('Used today'), policy.used_seconds], [_('Remaining'), policy.remaining_seconds]]
+				.map(([title, seconds]) => E('div', {}, [title, E('br'), E('strong', {}, [duration(seconds)])]))),
+		E('div', { style: rowStyle }, [action, amount, _('Minutes'),
+			E('div', { style: 'display:flex;gap:.5rem' },
+				[10, 30].map(n => button(_('%s min').format(n), () => { amount.value = n; update(); })))]),
+		preview,
+		...(policy.enabled ? [] : [E('p', {}, [_('The policy is disabled. Adjusting time will not enable it.')])]),
+		E('p', {}, [_('Changes expire at local midnight. Scheduled blocks still apply.')]),
+		E('div', { style: rowStyle + ';justify-content:space-between' }, [reset,
+			E('div', { style: 'display:flex;gap:.5rem' }, [button(_('Cancel'), () => ui.hideModal()), apply])])
+	]);
 }
 
 async function renderList(map, pending) {
@@ -168,12 +253,24 @@ async function renderList(map, pending) {
 	};
 
 	const renderActions = devices.renderRowActions;
+	const quotaButtons = new Map();
 	devices.renderRowActions = function(id, more) {
 		const actions = renderActions.call(this, id, more);
 		const mac = uci.get(config, id, 'mac')?.toLowerCase();
 		const toggle = toggles.get(mac);
 		if (toggle)
 			actions.querySelector('.cbi-button-edit')?.before(toggle.button);
+		if (toggle && uci.get(config, id, 'quota_minutes')) {
+			const button = E('button', {
+				'type': 'button', 'class': 'btn cbi-button cbi-button-action',
+				'title': _('Today’s quota'), 'disabled': true
+			}, [_('Quota')]);
+			toggle.button.before(button);
+			quotaButtons.set(mac, (policy, date) => {
+				button.disabled = pending || !L.hasViewPermission() || !date || policy?.quota_seconds == null;
+				button.onclick = () => showQuota(id, mac, date, policy, refresh);
+			});
+		}
 		return actions;
 	};
 
@@ -215,6 +312,7 @@ async function renderList(map, pending) {
 			const policy = Date.now() - lastChange > 15000 ? null : data?.devices?.[mac];
 			cell.textContent = policyStatus(policy);
 			toggles.get(mac)?.update(policy);
+			quotaButtons.get(mac)?.(policy, data?.config_error ? null : data?.date);
 		}
 	}
 	await refresh();

@@ -3,7 +3,7 @@ set -eu
 
 cd "$(dirname "$0")/.."
 name=luci-app-languard
-version=${1:-0.3.0-r1}
+version=${1:-0.4.0-r3}
 output="dist/$name-$version.apk"
 apk_tool=${APK_TOOL:-apk}
 po2lmo_tool=${PO2LMO_TOOL:-po2lmo}

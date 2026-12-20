@@ -5,7 +5,7 @@ import * as uloop from 'uloop';
 import { connect } from 'ubus';
 import { cursor } from 'uci';
 import { compile_config } from './config.uc';
-import { SAMPLE_SECONDS, SAVE_SECONDS, evaluate, roll_usage, charge_sample, normalize_mac } from './policy.uc';
+import { SAMPLE_SECONDS, SAVE_SECONDS, evaluate, roll_usage, charge_sample, normalize_mac, adjust_usage, date_key } from './policy.uc';
 import { addresses, counter_name, rules } from './firewall.uc';
 import { discover_hosts } from './discovery.uc';
 
@@ -126,7 +126,7 @@ function sample(tick, audit) {
 	}
 }
 
-function apply(tick) {
+function apply(tick, change) {
 	let audit = !tick || clock(true)[0] - last_audit >= 60;
 	let devices = configuration(!tick);
 	let now = time();
@@ -137,6 +137,26 @@ function apply(tick) {
 	if (roll_usage(state, now)) {
 		active = {};
 		dirty = true;
+	}
+	if (change) {
+		let mac = change.mac;
+		let device = devices[mac];
+		if (config_error || !device || device.section !== change.section ||
+		    now == null || change.date !== date_key(now) || state.date !== change.date)
+			return false;
+		let next = adjust_usage(device, state.devices[mac] ?? {}, change.action, change.minutes);
+		if (!next)
+			return false;
+		let updated = { ...state, devices: { ...state.devices } };
+		updated.devices[mac] = next;
+		write_json(USAGE, updated);
+		state = updated;
+		change.saved = true;
+		dirty = false;
+		saved = clock(true)[0];
+		// Do not charge a pre-reset packet again at the next sampling tick.
+		if (change.action == 'reset')
+			delete active[mac];
 	}
 	let policies = {};
 	for (let mac in keys(devices)) {
@@ -176,9 +196,10 @@ function apply(tick) {
 	if (audit)
 		last_audit = clock(true)[0];
 	previous = policies;
-	write_json(STATUS, { devices: policies, updated: time(), config_error });
+	write_json(STATUS, { devices: policies, date: now == null ? null : state.date, updated: time(), config_error });
 	if (clock(true)[0] - saved >= SAVE_SECONDS)
 		save();
+	return true;
 }
 
 function refresh(tick) {
@@ -218,10 +239,30 @@ function set_enabled(req) {
 	}
 }
 
+function adjust_quota(req) {
+	let change = req.args;
+	change.mac = normalize_mac(change.mac);
+	if (!change.mac)
+		return { ok: false };
+	try {
+		if (apply(false, change))
+			return { ok: true, policy: previous[change.mac] };
+	} catch (e) {
+		warn('LanGuard: quota change: ', e.message, '\n');
+		if (change.saved)
+			fs.unlink(STATUS);
+	}
+	return { ok: false, saved: !!change.saved };
+}
+
 uloop.init();
 let bus = connect();
 let service = bus.publish('languard', {
 	discover: { args: { ubus_rpc_session: '' }, call: discover },
+	adjust_quota: {
+		args: { section: '', mac: '', date: '', action: '', minutes: 0, ubus_rpc_session: '' },
+		call: adjust_quota,
+	},
 	set_enabled: {
 		args: { section: '', mac: '', enabled: true, ubus_rpc_session: '' },
 		call: set_enabled,

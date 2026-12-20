@@ -16,6 +16,63 @@ msgstr "点击「保存并应用」使策略生效。每 5 秒检查一次外网
 msgid "Active policy"
 msgstr "当前执行状态"
 
+msgid "Quota"
+msgstr "额度"
+
+msgid "The policy is disabled. Adjusting time will not enable it."
+msgstr "设备策略已禁用，调整额度不会自动启用策略。"
+
+msgid "Today’s quota"
+msgstr "今日额度"
+
+msgid "Add time"
+msgstr "增加额度"
+
+msgid "Record usage"
+msgstr "补记用量"
+
+msgid "Adjustment"
+msgstr "调整方式"
+
+msgid "Minutes"
+msgstr "分钟"
+
+msgid "Apply"
+msgstr "应用"
+
+msgid "Reset usage"
+msgstr "重置用量"
+
+msgid "Extra time"
+msgstr "今日加时"
+
+msgid "Used today"
+msgstr "今日已用"
+
+msgid "Remaining"
+msgstr "剩余可用"
+
+msgid "%d min %d sec"
+msgstr "%d 分 %d 秒"
+
+msgid "Remaining after adjustment: %s"
+msgstr "调整后剩余 %s"
+
+msgid "Clear today’s usage for %s? Extra time will be kept."
+msgstr "确定清零 %s 的今日用量吗？今天已增加的额度会保留。"
+
+msgid "Saved. Policy refresh is pending. Do not repeat this adjustment."
+msgstr "已保存，策略正在刷新，请勿重复操作。"
+
+msgid "Adjustment failed. Check the date and device settings."
+msgstr "调整失败，请检查路由器日期和设备配置。"
+
+msgid "Could not confirm the adjustment. Check today’s usage before retrying."
+msgstr "未能确认调整结果，请先核对今日用量再重试。"
+
+msgid "Changes expire at local midnight. Scheduled blocks still apply."
+msgstr "今日加时和用量将在路由器本地午夜清零。每周禁网计划仍然生效。"
+
 msgid "Invalid configuration. LanGuard is using the last valid policies. Check the system log."
 msgstr "配置有误，LanGuard 正在沿用上次有效的策略。请检查系统日志。"
 

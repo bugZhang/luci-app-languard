@@ -17,6 +17,10 @@ LanGuard 根据设备 MAC 地址管理外网访问。LuCI 将每日额度和每�
 
 ## 执行和用量
 
+设置了每日额度的设备会在列表中显示「额度」按钮。打开「今日额度」可查看每日额度、今日加时、已用和剩余时间。选择「增加额度」可以为今天加时，选择「补记用量」可以增加已用时长。点击「10 分钟」「30 分钟」或输入 1–1440 的整数，核对调整后的剩余时间，再点「应用」。点击「重置用量」并确认后，今日已用时间清零，保留今天的加时。
+
+调整即时保存，按路由器本地日期生效。午夜清零加时和用量。调整不会更改长期配置、自动启用策略或覆盖每周禁网时段。跨午夜打开的旧窗口需要重新打开。
+
 设备选择器在打开和刷新时读取 LAN 邻居表与本地 IPv4 DHCP 租约，按 MAC 地址合并，并将已配置的设备标为「已添加」。近期活跃由邻居状态判断。设备休眠或长时间未通信时可能显示「活跃状态未知」或暂时不在列表中。
 
 在设备列表中，点击「编辑」左侧的「禁用」或「启用」即可立即切换单台设备的策略，无需再点「保存并应用」。「设备策略」列显示当前状态。重新启用后按原有时段和剩余额度执行。若 LanGuard 有待应用的编辑，请先应用或撤销这些更改。
@@ -50,10 +54,10 @@ sh scripts/build-apk.sh
 APK_TOOL=/path/to/apk PO2LMO_TOOL=/path/to/po2lmo sh scripts/build-apk.sh
 ```
 
-默认产物为 `dist/luci-app-languard-0.3.0-r1.apk`。发布新包时通过参数指定更高的版本号。
+默认产物为 `dist/luci-app-languard-0.4.0-r3.apk`。发布新包时通过参数指定更高的版本号。
 
 ```sh
-sh scripts/build-apk.sh 0.3.0-r2
+sh scripts/build-apk.sh 0.4.0-r4
 ```
 
 ## 安装、升级和卸载
@@ -61,7 +65,7 @@ sh scripts/build-apk.sh 0.3.0-r2
 将 APK 复制到路由器的 `/tmp` 后，通过 SSH 执行以下命令。本地构建包未签名，因此安装自己构建且信任的包时使用 `--allow-untrusted`。
 
 ```sh
-apk add --allow-untrusted /tmp/luci-app-languard-0.3.0-r1.apk
+apk add --allow-untrusted /tmp/luci-app-languard-0.4.0-r3.apk
 apk info -L luci-app-languard
 ```
 
