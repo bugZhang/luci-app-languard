@@ -85,7 +85,7 @@ function policyStatus(policy) {
 	};
 	const label = policy.blocked
 		? policy.reasons.map(reason => reasons[reason] || reason).join(' · ')
-		: _('Allowed');
+		: policy.open ? _('Open (unmetered)') : _('Allowed');
 	if (policy.remaining_seconds == null)
 		return label;
 	return label + ' · ' + _('%s min left').format(Math.ceil(policy.remaining_seconds / 60));
@@ -172,8 +172,14 @@ function showQuota(id, mac, date, policy, refresh) {
 
 async function renderList(map, pending) {
 	const counts = new Map();
-	for (const period of uci.sections(config, 'period'))
-		counts.set(period.device, (counts.get(period.device) || 0) + 1);
+	for (const period of uci.sections(config, 'period')) {
+		const count = counts.get(period.device) || { block: 0, open: 0 };
+		if (period.mode === 'open')
+			count.open++;
+		else
+			count.block++;
+		counts.set(period.device, count);
+	}
 
 	const devices = map.section(form.TableSection, 'device', _('Devices'),
 		pending ? _('Changes saved. Use Save & Apply to apply all pending changes.') : null);
@@ -186,7 +192,7 @@ async function renderList(map, pending) {
 	devices.handleRemove = async function(id) {
 		const device = uci.get(config, id);
 		const label = device.name ? '%s (%s)'.format(device.name, device.mac) : device.mac;
-		if (!window.confirm(_('Delete %s and all its blocked periods? Apply changes to complete the deletion.').format(label)))
+		if (!window.confirm(_('Delete %s and all its scheduled periods? Apply changes to complete the deletion.').format(label)))
 			return;
 
 		for (const period of uci.sections(config, 'period')) {
@@ -288,9 +294,10 @@ async function renderList(map, pending) {
 	const schedule = devices.option(form.DummyValue, 'schedule_enabled', _('Weekly schedule'));
 	schedule.renderWidget = function(id, index, value) {
 		const status = value === '1' ? _('Enabled') : _('Disabled');
-		const count = counts.get(id) || 0;
-		const label = count === 1 ? _('1 period') : _('%d periods').format(count);
-		return E('span', {}, [status, ' · ', label]);
+		const count = counts.get(id);
+		return E('span', {}, count
+			? [status, E('br'), _('%d blocked / %d open').format(count.block, count.open)]
+			: [status]);
 	};
 
 	const content = await map.render();
@@ -424,7 +431,7 @@ function renderEditor(map, deviceId, adding) {
 	option.rmempty = false;
 
 	option = device.option(form.Value, 'quota_minutes', _('Daily quota (minutes)'),
-		_('Leave empty to disable the daily quota. External traffic, including background activity, uses the quota.'));
+		_('Leave empty for unlimited access. Background Internet activity also counts outside open periods.'));
 	option.datatype = 'range(1,1440)';
 	option.validate = (sectionId, value) => !value || /^\d{1,4}$/.test(value) || _('Enter a whole number of minutes.');
 	option.rmempty = true;
@@ -433,8 +440,8 @@ function renderEditor(map, deviceId, adding) {
 	option.default = option.disabled;
 	option.rmempty = false;
 
-	const periods = map.section(form.TypedSection, 'period', _('Weekly blocked periods'),
-		_('If the end time is earlier than the start time, the period ends the next day.'));
+	const periods = map.section(form.TypedSection, 'period', _('Weekly periods'),
+		_('Open periods allow Internet access without using quota, even when the quota is exhausted. Blocks take priority. An earlier end time means the next day.'));
 	periods.anonymous = true;
 	periods.addremove = true;
 	periods.addbtntitle = _('Add period');
@@ -442,7 +449,13 @@ function renderEditor(map, deviceId, adding) {
 	periods.filter = id => uci.get(config, id, 'device') === deviceId;
 	periods.handleAdd = addPeriod.bind(periods, deviceId);
 	periods.handleRemove = removePeriod;
-	periods.renderSectionPlaceholder = () => E('em', [_('No blocked periods for this device.')]);
+	periods.renderSectionPlaceholder = () => E('em', [_('No scheduled periods for this device.')]);
+
+	option = periods.option(form.ListValue, 'mode', _('Period type'));
+	option.value('block', _('Block Internet access'));
+	option.value('open', _('Allow Internet access (unmetered)'));
+	option.default = 'block';
+	option.rmempty = false;
 
 	option = periods.option(form.MultiValue, 'days', _('Start days'));
 	option.rmempty = false;
@@ -483,7 +496,7 @@ return view.extend({
 		const adding = params.get('add') === '1';
 		const editing = uci.sections(config, 'device').some(device => device['.name'] === id);
 		const description = _(
-			'Save & Apply activates policies. Internet activity uses the daily quota in five-second intervals. Quotas reset at local midnight.'
+			'Save & Apply activates policies. Metered Internet activity uses quota in five-second intervals. Quotas reset at local midnight.'
 		);
 
 		if (adding || editing) {

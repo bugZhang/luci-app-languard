@@ -17,7 +17,12 @@ function minute_of_day(value) {
 	return int(substr(value, 0, 2)) * 60 + int(substr(value, 3, 2));
 }
 
-export function compile_period(days, start, end) {
+export function compile_period(days, start, end, mode) {
+	// Periods saved before mode was introduced are always blocks.
+	mode ??= 'block';
+	if (mode !== 'block' && mode !== 'open')
+		return null;
+
 	let starts_at = minute_of_day(start);
 	let ends_at = minute_of_day(end);
 
@@ -32,29 +37,33 @@ export function compile_period(days, start, end) {
 		weekdays[day] = true;
 	}
 
-	return { weekdays, starts_at, ends_at };
+	return { weekdays, starts_at, ends_at, mode };
 };
 
-function blocked_by_schedule(periods, local) {
+function schedule_mode(periods, local) {
 	if (local == null)
-		return false;
+		return null;
 
 	let minute = local.hour * 60 + local.min;
 	let today = local.wday;
 	let yesterday = (today + 6) % 7;
+	let mode = null;
 
 	for (let period in periods) {
 		let end = period.ends_at;
-		if (end > period.starts_at) {
-			if (period.weekdays[today] && minute >= period.starts_at && minute < end)
-				return true;
-		} else if ((period.weekdays[today] && minute >= period.starts_at) ||
-		           (period.weekdays[yesterday] && minute < end)) {
-			return true;
-		}
+		let started = period.weekdays[today] && minute >= period.starts_at;
+		let matches = end > period.starts_at
+			? started && minute < end
+			: started || (period.weekdays[yesterday] && minute < end);
+		if (!matches)
+			continue;
+		// A block wins even when an open period appears first.
+		if (period.mode !== 'open')
+			return 'block';
+		mode = 'open';
 	}
 
-	return false;
+	return mode;
 }
 
 export function evaluate(device, usage, now) {
@@ -64,14 +73,17 @@ export function evaluate(device, usage, now) {
 	let reasons = [];
 	let limited = device.enabled && (device.schedule_enabled || remaining_seconds != null);
 	let temporary = device.enabled && !usage.paused && now != null && (usage.allow_until ?? 0) > now;
+	let open = false;
 
 	if (device.enabled && usage.paused)
 		push(reasons, 'paused');
 
 	if (device.enabled && !temporary) {
-		if (device.schedule_enabled && now != null && blocked_by_schedule(device.periods, localtime(now)))
+		let mode = device.schedule_enabled && now != null ? schedule_mode(device.periods, localtime(now)) : null;
+		open = mode == 'open' && !usage.paused;
+		if (mode == 'block')
 			push(reasons, 'schedule');
-		if (remaining_seconds === 0 && now != null)
+		if (!open && remaining_seconds === 0 && now != null)
 			push(reasons, 'quota');
 		if (limited && now == null)
 			push(reasons, 'waiting_for_clock');
@@ -81,11 +93,12 @@ export function evaluate(device, usage, now) {
 		blocked: length(reasons) > 0,
 		reasons,
 		temporary,
+		open,
 		quota_seconds: device.quota_seconds,
 		bonus_seconds: usage.bonus_seconds ?? 0,
 		used_seconds,
 		remaining_seconds,
-		metered: device.enabled && !temporary && !length(reasons) && remaining_seconds != null,
+		metered: device.enabled && !temporary && !open && !length(reasons) && remaining_seconds != null,
 	};
 };
 

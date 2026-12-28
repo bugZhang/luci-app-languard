@@ -45,7 +45,7 @@ export function compile_config(sections) {
 			continue;
 
 		let device = by_section[section.device];
-		let period = compile_period(section.days, section.start, section.end);
+		let period = compile_period(section.days, section.start, section.end, section.mode);
 		if (device == null || period == null) {
 			push(errors, error(section, device == null ? 'device' : 'period'));
 			continue;
